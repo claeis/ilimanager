@@ -203,5 +203,49 @@ public class MakeIliModelsXmlTest {
             reader.close();
         }
     }
+    @Test
+    public void ilidoc24() throws IoxException {
+        Settings settings = new Settings();
+        settings.setValue(Main.SETTING_ILIDIRS, TEST_DATA+"repos1");
+        MakeIliModelsXml2 makeIliModelsXml=new MakeIliModelsXml2();
+        boolean ret=makeIliModelsXml.mymain(false,outIlimodelsXml,TEST_DATA+"ilidoc24",settings);
+        assertTrue(ret);
+        
+        // Validate generated IliDataXml
+        boolean runValidation = Validator.runValidation(new String[] { ILIMODELS_XML }, null);
+        assertTrue(runValidation);
+        
+        XtfReader reader = new XtfReader(outIlimodelsXml);
+        try {
+            
+            IoxEvent event = null;
+            HashMap<String,IomObject> objs=new HashMap<String,IomObject>();
+            do {
+                event = reader.read();
+                if (event instanceof ObjectEvent) {
+                    IoxEvent event1 = event;
+                    IomObject iomObject = ((ObjectEvent) event1).getIomObject();
+                    String id=iomObject.getobjectoid();
+                    objs.put(id, iomObject);
+                }
+            } while (!(event instanceof EndTransferEvent));
+            assertEquals(1, objs.size());
+            {
+                IomObject iomObject = objs.get("0");
+                assertNotNull(iomObject);
+                assertEquals("Model",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Name));
+                assertEquals("ili2_4",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_SchemaLanguage));
+                assertEquals("Model24.ili",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_File));
+                assertEquals("2020-03-23",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Version));
+                
+                
+                assertEquals("Das ist der Titel.",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Title));
+                assertEquals("Und das ist die kurze Beschreibung zu diesem Modell.",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_shortDescription));
+                
+            }
+        }finally {
+            reader.close();
+        }
+    }
     
 }
