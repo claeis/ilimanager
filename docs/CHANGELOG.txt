@@ -2,6 +2,7 @@ LATEST VERSION
 -----------------------------
 - repos clone: unset/clear precursorVersion
 - fix succesfull execution returns errorlevel "1" instead of "0" (#13) 
+- fix attribute VersionComment is length restricted to 20 (#6)
 
 ilimanager 0.9.1 (2022-11-14)
 -------------------------------

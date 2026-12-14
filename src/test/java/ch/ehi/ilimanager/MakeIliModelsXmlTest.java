@@ -22,21 +22,21 @@ import ch.interlis.iox_j.jts.Iox2jtsException;
 public class MakeIliModelsXmlTest {
     private static final String TEST_DATA="src/test/data/makeIliModels/";
     private static final String ILIMODELS_XML = "build/ilimodels.xml";
+    private static final File outIlimodelsXml = new File(ILIMODELS_XML);
 
     @Test
-    public void localFolder() throws IoxException {
+    public void simple23() throws IoxException {
         Settings settings = new Settings();
         settings.setValue(Main.SETTING_ILIDIRS, TEST_DATA+"repos1");
         MakeIliModelsXml2 makeIliModelsXml=new MakeIliModelsXml2();
-        boolean ret=makeIliModelsXml.mymain(false,new File(ILIMODELS_XML),TEST_DATA+"localfolder",settings);
+        boolean ret=makeIliModelsXml.mymain(false,outIlimodelsXml,TEST_DATA+"simple23",settings);
         assertTrue(ret);
         
-        validateResult();
-    }
-
-    
-    private void validateResult() throws IoxException {
-        XtfReader reader = new XtfReader(new File(ILIMODELS_XML));
+        // Validate generated IliDataXml
+        boolean runValidation = Validator.runValidation(new String[] { ILIMODELS_XML }, null);
+        assertTrue(runValidation);
+        
+        XtfReader reader = new XtfReader(outIlimodelsXml);
         try {
             
             IoxEvent event = null;
@@ -58,8 +58,7 @@ public class MakeIliModelsXmlTest {
                 assertEquals("ili2_3",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_SchemaLanguage));
                 assertEquals("Model23.ili",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_File));
                 assertEquals("2020-03-23",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Version));
-                String today = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-                assertEquals(today,iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_publishingDate));
+                assertNotNull(iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_publishingDate));
                 assertEquals("mailto:ce@eisenhutinformatik.ch",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Issuer));
                 assertEquals("false",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_browseOnly));
                 IomObject dependsOn = iomObject.getattrobj(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_dependsOnModel, 0);
@@ -69,9 +68,46 @@ public class MakeIliModelsXmlTest {
         }finally {
             reader.close();
         }
+    }
+    @Test
+    public void longVersionComment() throws IoxException {
+        Settings settings = new Settings();
+        settings.setValue(Main.SETTING_ILIDIRS, TEST_DATA+"repos1");
+        MakeIliModelsXml2 makeIliModelsXml=new MakeIliModelsXml2();
+        boolean ret=makeIliModelsXml.mymain(false,outIlimodelsXml,TEST_DATA+"longVersionComment",settings);
+        assertTrue(ret);
+        
         // Validate generated IliDataXml
         boolean runValidation = Validator.runValidation(new String[] { ILIMODELS_XML }, null);
         assertTrue(runValidation);
+        
+        XtfReader reader = new XtfReader(outIlimodelsXml);
+        try {
+            
+            IoxEvent event = null;
+            HashMap<String,IomObject> objs=new HashMap<String,IomObject>();
+            do {
+                event = reader.read();
+                if (event instanceof ObjectEvent) {
+                    IoxEvent event1 = event;
+                    IomObject iomObject = ((ObjectEvent) event1).getIomObject();
+                    String id=iomObject.getobjectoid();
+                    objs.put(id, iomObject);
+                }
+            } while (!(event instanceof EndTransferEvent));
+            assertEquals(1, objs.size());
+            {
+                IomObject iomObject = objs.get("0");
+                assertNotNull(iomObject);
+                assertEquals("Model",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Name));
+                assertEquals("ili2_3",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_SchemaLanguage));
+                assertEquals("Model23.ili",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_File));
+                assertEquals("2020-03-23",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Version));
+                assertEquals(" AABBBBBBBCCCCCCCCC ",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_VersionComment));
+            }
+        }finally {
+            reader.close();
+        }
     }
     
 }

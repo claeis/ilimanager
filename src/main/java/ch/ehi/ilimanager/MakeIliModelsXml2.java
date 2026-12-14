@@ -10,6 +10,7 @@ import java.util.Iterator;
 
 import ch.ehi.basics.logging.EhiLogger;
 import ch.ehi.basics.settings.Settings;
+import ch.ehi.basics.tools.NameUtility;
 import ch.ehi.basics.tools.StringUtility;
 import ch.interlis.ili2c.Ili2cSettings;
 import ch.interlis.ili2c.config.Configuration;
@@ -227,6 +228,11 @@ public class MakeIliModelsXml2 {
 					Iterator modeli=models.iterator();
 					while(modeli.hasNext()){
 						ModelMetadata model=(ModelMetadata)modeli.next();
+						String verCmt=model.getVersionComment();
+						if(verCmt!=null && verCmt.length()>20) {
+						    verCmt=NameUtility.shortcutName(verCmt,20);
+						    model.setVersionComment(verCmt);
+						}
 						ioxWriter.write(new ObjectEvent(RepositoryAccess.mapToIom20(model)));
 					}
 					
