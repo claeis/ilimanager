@@ -4,6 +4,7 @@ LATEST VERSION
 - fix succesfull execution returns errorlevel "1" instead of "0" (#13) 
 - fix attribute VersionComment is length restricted to 20 (#6)
 - test ili24 version (#17)
+- test ili24 meta-attributes (#16)
 
 ilimanager 0.9.1 (2022-11-14)
 -------------------------------
