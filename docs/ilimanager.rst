@@ -270,6 +270,45 @@ Beispiel::
     
    END Model.
 
+ilimodels.xml nachführen (``--updateIliModels``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Es werden alle Modell-Dateien (.ili) im gegebenen Verzeichnis analysiert
+und dann ein bestehendes ``iliodels.xml`` mit den entsprechenden Metadaten 
+ergänzt. Falls die Datei ``ilimodels.xml`` noch nicht existiert, wird sie
+neu erstellt. 
+
+Die Nachführung erfolgt wie folgt:
+
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| Art der Änderung                        | Beschreibung der Nachführung                                                              |
++=========================================+===========================================================================================+
+| Reorganisation der Verzeichnisstruktur  | Der Modell-Name und die Modell-Version müssen unverändert sein. ModelMetadata/File wird   |
+|                                         | nachgeführt.                                                                              |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue IMPORTS/TRANSLATION                | ModelMetadata/dependsOnModel wird nachgeführt.                                            |
+| in einer                                |                                                                                           |
+| bestehenden ili-Datei                   |                                                                                           |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue Metaattribute oder                 | Die geänderten Metaaatribute oder ilidoc-Kommenntare werden **nicht** übernommen.         |
+| ilidoc-Kommentare in einer              | Sie werden nicht übernommen, damit man die Angaben aus der ili-Datei durch manuelle       |
+| bestehenden ili-Datei                   | Eingaben im ilimodels.xml übersteuern kann.                                               |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue Formatierung einer                 | ModelMetadata/md5 wird nachgeführt.                                                       |
+| bestehenden ili-Datei                   |                                                                                           |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neues Modell in einer                   | Es wird ein neues ModelMetadata Objekt erstellt.                                          |
+| bestehenden ili-Datei                   | ModelMetadata/md5 der bestehenden Modelle wird nachgeführt.                               |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue ili-Datei mit im ilimodels.xml     | Es wird ein neues ModelMetadata Objekt erstellt. Die Modell-Version muss sich von den     |
+| schon vorhandenem Modell-Namen          | vorhandenen Einträgen mit dem gleichen Modell-Namen unterscheiden.                        |
+|                                         | precursorVersion wird aus dem Meta-Attribut übernommen oder anhand der vorhandenen        | 
+|                                         | ModelMetadata-Objekte für diesen Modell-Namen ermittelt.                                  |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue ili-Datei mit neuem Namen          | Es wird ein neues ModelMetadata Objekt erstellt.                                          |
+| (Modell-Name im ilimodels.xml noch      |                                                                                           |
+| nicht vorhanden)                        |                                                                                           |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+
 
 INTERLIS-Metaattribute
 ~~~~~~~~~~~~~~~~~~~~~~
