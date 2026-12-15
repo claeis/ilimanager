@@ -5,6 +5,7 @@ LATEST VERSION
 - fix attribute VersionComment is length restricted to 20 (#6)
 - test ili24 version (#17)
 - test ili24 meta-attributes (#16)
+- documentation of the mapping from the ili-file to the ilimodels.xml (#9)
 
 ilimanager 0.9.1 (2022-11-14)
 -------------------------------

@@ -242,6 +242,7 @@ public class MakeIliModelsXmlTest {
                 assertEquals("Das ist der Titel.",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Title));
                 assertEquals("Und das ist die kurze Beschreibung zu diesem Modell.",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_shortDescription));
                 
+                assertEquals("mailto:Original24@localhost",iomObject.getattrvalue(ch.interlis.models.IliRepository20.RepositoryIndex.ModelMetadata.tag_Original));
             }
         }finally {
             reader.close();
