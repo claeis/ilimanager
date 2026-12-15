@@ -222,7 +222,8 @@ Die Abbildung erfolgt gemäss folgender Tabelle (in Klammern ist der Verweis auf
 +--------------------------------------+-------------------------------------------------------------------------------------------+
 | ``NameLanguage``                     | Sprachecode des Modells (ModelDef/Language-Name).                                         |
 +--------------------------------------+-------------------------------------------------------------------------------------------+
-| ``publishingDate``                   | Erstellungsdatum der ili-Datei.                                                           |
+| ``publishingDate``                   | Falls der ili-Dateiname am Ende ein Datum (in der Form JJJJ-MM-TT oder JJJJMMTT) hat,     |
+|                                      | dieses, sonst das Datum letzten Änderung der ili-Datei (gemäss Dateisystem).              |
 +--------------------------------------+-------------------------------------------------------------------------------------------+
 | ``Original``                         | Meta-Attribut ``Original``.                                                               |
 +--------------------------------------+-------------------------------------------------------------------------------------------+
