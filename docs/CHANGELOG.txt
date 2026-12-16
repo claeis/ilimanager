@@ -6,6 +6,9 @@ LATEST VERSION
 - test ili24 version (#17)
 - test ili24 meta-attributes (#16)
 - documentation of the mapping from the ili-file to the ilimodels.xml (#9)
+- read/scan no longer valid ili-files (#7)
+- ili2c-5.6.10+
+- iox-ili-1.24.6
 
 ilimanager 0.9.1 (2022-11-14)
 -------------------------------

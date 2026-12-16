@@ -108,110 +108,6 @@ public class MakeIliModelsXml2 {
 					models=updatedModels;
 			}
 			
-			// second pass
-			{
-				// create temp IliFiles
-				HashMap<String, ArrayList<ModelMetadata>> files=createFilelist(newModels);
-				for(String theNewFile : files.keySet()){
-					IliFiles tempIliFiles=RepositoryAccess.createIliFiles2(repositoryRoot,newModels);
-					// compile
-					Ili2cSettings ili2cSettings = new Ili2cSettings();
-					ili2cSettings.setHttpProxyHost(settings.getValue(ch.interlis.ili2c.gui.UserSettings.HTTP_PROXY_HOST));
-					ili2cSettings.setHttpProxyPort(settings.getValue(ch.interlis.ili2c.gui.UserSettings.HTTP_PROXY_PORT));
-					String settingsIliDirs=settings.getValue(Main.SETTING_ILIDIRS);
-					if(settingsIliDirs!=null) {
-	                    ili2cSettings.setIlidirs(repositoryRoot+";"+settingsIliDirs);
-					}else {
-	                    ili2cSettings.setIlidirs(repositoryRoot);
-					}
-					ili2cSettings.setTransientObject(Ili2cSettings.TEMP_REPOS_ILIFILES, tempIliFiles);
-					ili2cSettings.setTransientObject(Ili2cSettings.TEMP_REPOS_URI, repositoryRoot);
-					Configuration config = new Configuration();
-					FileEntry file = new FileEntry(new File(repositoryRoot,theNewFile).getAbsolutePath(),
-							FileEntryKind.ILIMODELFILE);
-					config.addFileEntry(file);
-					config.setAutoCompleteModelList(true);
-					config.setGenerateWarnings(false);
-					config.setOutputKind(GenerateOutputKind.NOOUTPUT);
-
-					// compile models
-					TransferDescription td = ch.interlis.ili2c.Main.runCompiler(config, ili2cSettings);
-					if (td == null) {
-						// compiler failed; skip file
-					}else{
-						// update all model infos of this file
-						ArrayList<ModelMetadata> modelv=files.get(theNewFile);
-						for(ModelMetadata model: modelv){
-							// find model in td
-							ch.interlis.ili2c.metamodel.Model modelDef=(ch.interlis.ili2c.metamodel.Model)td.getElement(ch.interlis.ili2c.metamodel.Model.class, model.getName());
-							if(modelDef!=null){
-								String title=modelDef.getDocumentation();
-								if(title!=null){
-									int titleEnd=title.indexOf('.');
-									if(titleEnd>0){
-										String doc=StringUtility.purge(title.substring(titleEnd+1));
-										title=StringUtility.purge(title.substring(0,titleEnd+1));
-										if(doc!=null){
-											model.setShortDescription(doc);
-										}
-										if(title!=null){
-											model.setTitle(title);
-										}
-									}else{
-										model.setTitle(title);
-									}
-								}
-								String technicalContact=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_TECHNICAL_CONTACT);
-								if(technicalContact!=null){
-									model.setTechnicalContact(technicalContact);
-								}
-								String precursorVersion=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_PRECURSOR_VERSION);
-								if(precursorVersion!=null){
-									model.setPrecursorVersion(precursorVersion);
-								}
-								String furtherInfo=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_FURTHER_INFORMATION);
-								if(furtherInfo!=null){
-									model.setFurtherInformation(furtherInfo);
-								}
-								String furtherMetadata=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_FURTHER_METADATA);
-								if(furtherMetadata!=null){
-									model.setFurtherMetadata(furtherMetadata);
-								}
-								String idGeoIV=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_ID_GEO_IV);
-								String tags=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_TAGS);
-								if(tags==null){
-									tags=idGeoIV;
-								}else if(idGeoIV!=null){
-									tags=tags+","+idGeoIV;
-								}
-								if(tags!=null){
-									model.setTags(tags);
-								}
-								String original=modelDef.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_ORIGINAL);
-								if(original!=null){
-									model.setOriginal(original);
-								}
-								if(model.getSchemaLanguage().equals(ModelMetadata.ili2_3) || model.getSchemaLanguage().equals(ModelMetadata.ili2_4)){
-									String issuer=modelDef.getIssuer();
-									model.setIssuer(issuer);
-									String version=modelDef.getModelVersion();
-									model.setVersion(version);
-									String versionExpl=modelDef.getModelVersionExpl();
-									if(versionExpl!=null){
-										model.setVersionComment(versionExpl);
-									}
-								}
-                                String lang=modelDef.getLanguage();
-                                if(lang!=null) {
-                                    model.setNameLanguage(lang);
-                                }
-							}
-						}
-					}
-					
-				}
-			}
-			
 			// write metadata
 			if(true){
 				java.io.OutputStream outStream=null;
@@ -321,6 +217,69 @@ public class MakeIliModelsXml2 {
 								String depModelName=depi.next();
 								model.addDependsOnModel(depModelName);
 							}
+                            {  
+                                String title=iliModel.getDocumentation();
+                                if(title!=null){
+                                    int titleEnd=title.indexOf('.');
+                                    if(titleEnd>0){
+                                        String doc=StringUtility.purge(title.substring(titleEnd+1));
+                                        title=StringUtility.purge(title.substring(0,titleEnd+1));
+                                        if(doc!=null){
+                                            model.setShortDescription(doc);
+                                        }
+                                        if(title!=null){
+                                            model.setTitle(title);
+                                        }
+                                    }else{
+                                        model.setTitle(title);
+                                    }
+                                }
+                                String technicalContact=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_TECHNICAL_CONTACT);
+                                if(technicalContact!=null){
+                                    model.setTechnicalContact(technicalContact);
+                                }
+                                String precursorVersion=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_PRECURSOR_VERSION);
+                                if(precursorVersion!=null){
+                                    model.setPrecursorVersion(precursorVersion);
+                                }
+                                String furtherInfo=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_FURTHER_INFORMATION);
+                                if(furtherInfo!=null){
+                                    model.setFurtherInformation(furtherInfo);
+                                }
+                                String furtherMetadata=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_FURTHER_METADATA);
+                                if(furtherMetadata!=null){
+                                    model.setFurtherMetadata(furtherMetadata);
+                                }
+                                String idGeoIV=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_ID_GEO_IV);
+                                String tags=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_TAGS);
+                                if(tags==null){
+                                    tags=idGeoIV;
+                                }else if(idGeoIV!=null){
+                                    tags=tags+","+idGeoIV;
+                                }
+                                if(tags!=null){
+                                    model.setTags(tags);
+                                }
+                                String original=iliModel.getMetaValue(Ili2cMetaAttrs.ILIMODELSXML_ORIGINAL);
+                                if(original!=null){
+                                    model.setOriginal(original);
+                                }
+                                if(model.getSchemaLanguage().equals(ModelMetadata.ili2_3) || model.getSchemaLanguage().equals(ModelMetadata.ili2_4)){
+                                    String issuer=iliModel.getIssuer();
+                                    model.setIssuer(issuer);
+                                    String version=iliModel.getModelVersion();
+                                    model.setVersion(version);
+                                    String versionExpl=iliModel.getModelVersionExpl();
+                                    if(versionExpl!=null){
+                                        model.setVersionComment(versionExpl);
+                                    }
+                                }
+                                String lang=iliModel.getLanguage();
+                                if(lang!=null) {
+                                    model.setNameLanguage(lang);
+                                }
+                            }
+							
 							ret.add(model);
 						}
 					}
