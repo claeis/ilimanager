@@ -124,7 +124,7 @@ Fall 3.1
 Es werden alle Modelle aus einem bestehenden Repository in ein neues Verzeichnis 
 kopiert.
 
-``java -jar ilimanager.jar java --cloneIliRepos --out newReposFolder --repos http://models.interlis.ch``
+``java -jar ilimanager.jar --cloneIliRepos --out newReposFolder --repos http://models.interlis.ch``
 
 Referenz
 ========
@@ -198,6 +198,116 @@ Optionen:
 +---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | ``--version``                               | Zeigt die Version des Programmes an.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 +---------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+
+Abbildung des Modells in ilimodels.xml
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Um den Eintrag in ilimodels.xml zu erstellen, liest das Werkzeug die ili-Datei. 
+Pro Modell in der ili-Datei wird ein Objekt (der Klasse IliRepository20.RepositoryIndex.ModelMetadata) erstellt. 
+
+Die Abbildung erfolgt gemäss folgender Tabelle (in Klammern ist der Verweis auf die entsprechende Syntax-Regel). 
+
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| Attribut von ModelMetadata           | Herkunft in der ili-Datei                                                                 |
++======================================+===========================================================================================+
+| ``Name``                             | Name des Modells (ModelDef/Model-Name).                                                   |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``SchemaLanguage``                   | INTERLIS-Version der ili-Datei (INTERLIS2Def/Version-Dec).                                |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``File``                             | Relativer Dateipfad der ili-Datei.                                                        |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``Version``                          | Version des Modells (ModelDef/ModelVersion-String).                                       |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``VersionComment``                   | Kommentar zur Version des Modells (ModelDef/Explanation).                                 |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``NameLanguage``                     | Sprachecode des Modells (ModelDef/Language-Name).                                         |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``publishingDate``                   | Falls der ili-Dateiname am Ende ein Datum (in der Form JJJJ-MM-TT oder JJJJMMTT) hat,     |
+|                                      | dieses, sonst das Datum letzten Änderung der ili-Datei (gemäss Dateisystem).              |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``Original``                         | Meta-Attribut ``Original``.                                                               |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``dependsOnModel``                   | Importierte Modelle (ModelDef/IMPORTS/Model-Name und ModelDef/TRANSLATION/Model-Name).    |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``precursorVersion``                 | Meta-Attribut ``precursorVersion``.                                                       |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``Title``                            | Erster Satz des ilidoc Kommentars zum ModelDef.                                           |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``shortDescription``                 | Übriger Text des ilidoc Kommentars zum ModelDef.                                          |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``Tags``                             | Meta-Attribute ``Tags`` und ``IDGeoIV``.                                                  |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``Issuer``                           | Herausgeber (ModelDef/AT/URI-String).                                                     |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``technicalContact``                 | Meta-Attribut ``technicalContact``.                                                       |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``furtherInformation``               | Meta-Attribut ``furtherInformation``.                                                     |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``furtherMetadata``                  | Meta-Attribut ``furtherMetadata``.                                                        |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``browseOnly``                       | Fix ``false``.                                                                            |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+| ``md5``                              | MD5-Summe der ili-Datei.                                                                  |
++--------------------------------------+-------------------------------------------------------------------------------------------+
+
+Beispiel::
+
+   INTERLIS 2.4;
+   
+   /** Das ist der Titel. 
+    * Und das ist die kurze Beschreibung zu diesem Modell.
+    */
+   !!@ technicalContact="mailto:technicalContact24@localhost"
+   !!@ IDGeoIV="114.1, 114.3"
+   !!@ furtherInformation="mailto:furtherInformation24@localhost"
+   !!@ tags="tags24"
+   !!@ precursorVersion="precursorVersion24"
+   !!@ furtherMetadata="mailto:furtherMetadata24@localhost"
+   !!@ Original="mailto:Original24@localhost"
+   MODEL Model
+     AT "mailto:user@localhost" VERSION "2020-03-23" =
+     IMPORTS Basis24;
+    
+   END Model.
+
+ilimodels.xml nachführen (``--updateIliModels``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Es werden alle Modell-Dateien (.ili) im gegebenen Verzeichnis analysiert
+und dann ein bestehendes ``iliodels.xml`` mit den entsprechenden Metadaten 
+ergänzt. Falls die Datei ``ilimodels.xml`` noch nicht existiert, wird sie
+neu erstellt. 
+
+Die Nachführung erfolgt wie folgt:
+
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| Art der Änderung                        | Beschreibung der Nachführung                                                              |
++=========================================+===========================================================================================+
+| Reorganisation der Verzeichnisstruktur  | Der Modell-Name und die Modell-Version müssen unverändert sein. ModelMetadata/File wird   |
+|                                         | nachgeführt.                                                                              |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue IMPORTS/TRANSLATION                | ModelMetadata/dependsOnModel wird nachgeführt.                                            |
+| in einer                                |                                                                                           |
+| bestehenden ili-Datei                   |                                                                                           |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue Metaattribute oder                 | Die geänderten Metaaatribute oder ilidoc-Kommenntare werden **nicht** übernommen.         |
+| ilidoc-Kommentare in einer              | Sie werden nicht übernommen, damit man die Angaben aus der ili-Datei durch manuelle       |
+| bestehenden ili-Datei                   | Eingaben im ilimodels.xml übersteuern kann.                                               |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue Formatierung einer                 | ModelMetadata/md5 wird nachgeführt.                                                       |
+| bestehenden ili-Datei                   |                                                                                           |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neues Modell in einer                   | Es wird ein neues ModelMetadata Objekt erstellt.                                          |
+| bestehenden ili-Datei                   | ModelMetadata/md5 der bestehenden Modelle wird nachgeführt.                               |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue ili-Datei mit im ilimodels.xml     | Es wird ein neues ModelMetadata Objekt erstellt. Die Modell-Version muss sich von den     |
+| schon vorhandenem Modell-Namen          | vorhandenen Einträgen mit dem gleichen Modell-Namen unterscheiden.                        |
+|                                         | precursorVersion wird aus dem Meta-Attribut übernommen oder anhand der vorhandenen        | 
+|                                         | ModelMetadata-Objekte für diesen Modell-Namen ermittelt.                                  |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
+| neue ili-Datei mit neuem Namen          | Es wird ein neues ModelMetadata Objekt erstellt.                                          |
+| (Modell-Name im ilimodels.xml noch      |                                                                                           |
+| nicht vorhanden)                        |                                                                                           |
++-----------------------------------------+-------------------------------------------------------------------------------------------+
 
 
 INTERLIS-Metaattribute
